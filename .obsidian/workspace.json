@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "hypr-moveFloatingWindow.md",
-                "mode": "preview",
+                "file": "webcam+visualizer.md",
+                "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "hypr-moveFloatingWindow"
+              "title": "webcam+visualizer"
             }
           },
           {
@@ -35,8 +35,7 @@
               "title": "webcam+visualizer"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -203,7 +202,7 @@
       "github-sync:Sync with Remote": false
     }
   },
-  "active": "0636c156ef9518b8",
+  "active": "11172de5f9cd010d",
   "lastOpenFiles": [
     "hypr-moveFloatingWindow.md",
     "webcam+visualizer.md",
