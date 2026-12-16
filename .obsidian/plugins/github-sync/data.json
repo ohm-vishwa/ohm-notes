@@ -1,7 +1,7 @@
 {
   "remoteURL": "https://github.com/ohm-vishwa/ohm-notes.git",
   "gitLocation": "",
-  "syncinterval": 60,
+  "syncinterval": 0,
   "isSyncOnLoad": true,
   "checkStatusOnLoad": true,
   "noticeLevel": "ALL",
