@@ -6,5 +6,9 @@
   "keyshots",
   "custom-font-loader",
   "github-sync",
-  "terminal"
+  "terminal",
+  "canvas-presentation",
+  "canvas2document",
+  "canvas-filter",
+  "canvas-connect"
 ]
