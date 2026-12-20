@@ -1,0 +1,3107 @@
+.vml-layout {
+  --vml-frame-color: var(--vml-custom-border-color, hsl(var(--accent-h), var(--accent-s), var(--accent-l)));
+  --vml-frame-stroke: 1.5px;
+  --vml-frame-radius: 12px;
+  border: var(--vml-frame-stroke) solid transparent;
+  border-inline-width: 0;
+  border-radius: var(--vml-frame-radius);
+  box-sizing: border-box;
+  margin: 0.75em 0;
+  padding: 2px 0;
+}
+
+.vml-layout--sized {
+  width: var(--vml-block-width);
+}
+
+/*
+ * A layout with text beside its media (docs/DESIGN.md, section 1.1): the media keep the block's width
+ * in a column of their own, and the text columns share what is left.
+ */
+.vml-layout--columns {
+  align-items: flex-start;
+  display: flex;
+  gap: 1.5em;
+}
+
+.vml-layout--columns.vml-layout--captioned {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.vml-layout__caption {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* The text lines up with the media at the top, in the middle or at the bottom. */
+.vml-layout--valign-center {
+  align-items: center;
+}
+
+.vml-layout--valign-bottom {
+  align-items: flex-end;
+}
+
+.vml-layout__media {
+  flex: 0 0 var(--vml-media-width, 40%);
+  min-width: 0;
+  position: relative;
+}
+
+/* Place the frame across the space left over after taking its width. */
+.vml-layout.vml-layout--positioned,
+.vml-live-preview:not(.vml-live-preview--wrap) > .vml-layout.vml-layout--positioned {
+  margin-left: calc((100% - var(--vml-block-width)) * var(--vml-preview-frame-offset, var(--vml-frame-offset)));
+}
+
+/* The text of a layout without media flows through columns, balanced as far as they go. */
+.vml-layout--multicol > .vml-layout__text {
+  column-count: var(--vml-cols, 2);
+  column-gap: var(--vml-gap, 2em);
+}
+
+/*
+ * As in LaTeX, a heading stays with the text after it, and a figure, table, equation or caption is not
+ * split between two columns, nor a caption parted from what it describes (markCaptions).
+ */
+.vml-layout--multicol > .vml-layout__text :is(h1, h2, h3, h4, h5, h6) {
+  break-after: avoid;
+}
+
+.vml-layout--multicol > .vml-layout__text :is(.vml-figure, .vml-caption, table, .math-block, pre, .callout) {
+  break-inside: avoid;
+}
+
+.vml-layout--multicol > .vml-layout__text .vml-keep-with-next {
+  break-after: avoid;
+}
+
+/* The text's editor is one column: CodeMirror does not measure text laid out in columns. */
+.vml-layout--multicol > .vml-layout__text--editing {
+  column-count: 1;
+}
+
+/* Explicit text segments stay in their own columns, regardless of their heights. */
+.vml-layout > .vml-layout__text--manual:not(.vml-layout__text--editing) {
+  align-items: start;
+  column-count: 1;
+  display: grid;
+  gap: var(--vml-gap, 2em);
+  grid-template-columns: repeat(var(--vml-cols), minmax(0, 1fr));
+}
+
+.vml-text-column {
+  min-width: 0;
+}
+
+/* Mermaid stays a native Markdown-rendered SVG while its item controls the available size. */
+.vml-item__diagram {
+  overflow: hidden;
+  white-space: normal;
+}
+
+.vml-row--single .vml-item__diagram {
+  aspect-ratio: var(--vml-diagram-ratio, auto);
+}
+
+/* Obsidian inserts a code element before its deferred diagram renderer runs. */
+.vml-item__diagram--pending pre:has(> code.language-mermaid) {
+  visibility: hidden;
+  position: absolute;
+  pointer-events: none;
+}
+
+.vml-row--single .vml-item__diagram--pending {
+  aspect-ratio: var(--vml-diagram-ratio, 2);
+  min-height: 1px;
+}
+
+.vml-row--single .vml-item:not(.vml-item--sized) .vml-item__diagram--pending {
+  width: var(--vml-natural-width, 300px);
+}
+
+.vml-item__diagram > .mermaid {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.vml-item__diagram .mermaid > svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+}
+
+/* Excalidraw exports the SVG; the layout owns its display size. */
+.vml-item__excalidraw {
+  aspect-ratio: var(--vml-diagram-ratio, 2);
+  overflow: hidden;
+}
+
+.vml-item__excalidraw :is(img, svg) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
+/* PDF++ draws a PDF rectangle as an image; the layout owns its display size and its pointer input. */
+.vml-item__pdf {
+  aspect-ratio: var(--vml-diagram-ratio, 1.5);
+  overflow: hidden;
+}
+
+.vml-item__pdf > *,
+.vml-item__pdf .internal-embed.pdf-cropped-embed {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+}
+
+.vml-item__pdf img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  object-fit: contain;
+}
+
+.vml-item__pdf--unavailable {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: var(--font-ui-small);
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+}
+
+.vml-excalidraw-embed {
+  display: inline-block;
+  width: var(--vml-excalidraw-width, 100%);
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.vml-excalidraw-embed > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.vml-text-column > :first-child {
+  margin-top: 0;
+}
+
+.vml-text-column > :last-child {
+  margin-bottom: 0;
+}
+
+.vml-layout--text-center > .vml-layout__text {
+  text-align: center;
+}
+
+.vml-layout--text-right > .vml-layout__text {
+  text-align: right;
+}
+
+.vml-layout--text-justify > .vml-layout__text {
+  text-align: justify;
+}
+
+.vml-layout--text-sized > .vml-layout__text {
+  font-size: calc(var(--vml-text-size, 1) * 1em);
+}
+
+/* Numbered captions and references to them (crossrefView.ts). */
+.vml-caption {
+  font-size: 0.9em;
+}
+
+.vml-caption-label {
+  font-weight: var(--font-semibold);
+}
+
+.vml-ref {
+  color: var(--link-color);
+  cursor: pointer;
+}
+
+.vml-ref:hover {
+  text-decoration: underline;
+}
+
+.vml-ref.is-unresolved {
+  color: var(--text-error);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* A caption drawn as Markdown takes no paragraph spacing. */
+:is(.vml-item__caption--markdown, .vml-layout__caption--markdown) {
+  white-space: normal;
+}
+
+:is(.vml-item__caption--markdown, .vml-layout__caption--markdown) > :first-child {
+  margin-top: 0;
+}
+
+:is(.vml-item__caption--markdown, .vml-layout__caption--markdown) > :last-child {
+  margin-bottom: 0;
+}
+
+/* A blank line between two floating layouts takes no room while the cursor is elsewhere. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-float-gap {
+  height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+  padding-top: 0;
+}
+
+/* In live preview the editor's pre-wrap would turn the line breaks between Obsidian's elements into blank lines. */
+.vml-layout__text {
+  flex: 1 1 0;
+  margin: 8px 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  position: relative;
+  white-space: normal;
+}
+
+.vml-layout__text > :first-child {
+  margin-top: 0;
+}
+
+.vml-layout__text > :last-child {
+  margin-bottom: 0;
+}
+
+/* Keep images in the same paragraph inline when a theme centers every image as a block. */
+.markdown-preview-view.markdown-rendered .vml-layout .vml-layout__text
+  p:has(> :is(img, .image-embed) ~ :is(img, .image-embed)) img {
+  display: inline;
+}
+
+/* A wide mobile table scrolls within its own box; its text column and the note keep their width. */
+@media screen {
+  .is-mobile .vml-layout__text table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Obsidian removes rule margins in the editor, including rules rendered inside footnotes. */
+.vml-layout .vml-layout__text hr {
+  margin: 2rem 0;
+}
+
+/* Use the same collapsing display-math spacing inside rendered text in both modes. */
+.vml-layout .vml-layout__text mjx-container[display="true"] {
+  margin: 1em 0;
+  padding: 0;
+}
+
+/*
+ * In live preview the text is typed right in the layout: a click swaps it for an editor of its own,
+ * which draws the source in the styles of the note's editor (docs/DESIGN.md, section 4.2).
+ */
+.vml-live-preview .vml-layout__text {
+  cursor: text;
+}
+
+.vml-layout__text > div.vml-text-editor {
+  background: var(--background-primary);
+  border: 1px solid hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.6);
+  border-radius: var(--radius-s);
+  margin: -3px -7px;
+  padding: 2px 6px;
+}
+
+.vml-layout__text > div.vml-text-editor:focus-within {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2);
+}
+
+.vml-layout__text > div.vml-text-editor.is-invalid {
+  border-color: var(--text-error);
+}
+
+/* The column's editor sits inside the note's editor, but takes none of its file margins, code font or focus outline. */
+.vml-text-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.vml-text-editor .cm-editor .cm-scroller {
+  font-family: inherit;
+  line-height: inherit;
+  overflow: visible;
+  padding: 0;
+}
+
+.vml-text-editor .cm-editor .cm-content {
+  padding: 0;
+}
+
+/* As in the drawn column, the first line starts right at the top, a heading's spacing aside. */
+.vml-text-editor .cm-editor .cm-content > .cm-line:first-child {
+  padding-top: 0;
+}
+
+/* Away from the cursor, a blank line takes the room of a paragraph break, as in the drawn column. */
+.vml-text-editor .cm-editor .cm-content > .cm-line.vml-blank-line {
+  line-height: var(--p-spacing, 1rem);
+}
+
+/* The rows of a wrapped list item, task or quote after its first go on under its text, as in live preview. */
+.vml-text-editor .cm-editor .cm-content > .cm-line.vml-hanging {
+  padding-inline-start: var(--vml-hanging);
+  text-indent: calc(-1 * var(--vml-hanging));
+}
+
+.vml-text-editor .cm-editor .cm-content > .cm-line.vml-hanging > * {
+  text-indent: 0;
+}
+
+.vml-text-editor .image-embed img {
+  max-width: 100%;
+}
+
+/* Link suggestions for a text column's editor, under its cursor; Obsidian's styles draw the popup. */
+.suggestion-container.vml-link-suggest {
+  left: var(--vml-suggest-left, 0);
+  top: var(--vml-suggest-top, 0);
+}
+
+.vml-text-editor__note {
+  color: var(--text-error);
+  display: none;
+  font-size: var(--font-ui-smaller);
+  margin-top: 6px;
+}
+
+.vml-text-editor.is-invalid + .vml-text-editor__note {
+  display: block;
+}
+
+.vml-text-editor__actions {
+  display: none;
+}
+
+.is-mobile .vml-layout__text--editing {
+  display: flex;
+  flex-direction: column;
+}
+
+.is-mobile .vml-text-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--background-primary);
+  margin: 0 0 8px;
+}
+
+.is-mobile .vml-text-editor__actions button {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  padding: 6px;
+  white-space: normal;
+}
+
+.vml-live-preview {
+  position: relative;
+}
+
+/*
+ * CodeMirror measures a widget by its box and ignores margins, so a layout's spacing is padding of
+ * its widget. As a margin it could reach out of a widget whose painting is not contained
+ * (see the paint-containment override below), and every line after it would be placed too high.
+ *
+ * In reading view the layout's margin collapses with the paragraph's beside it into one paragraph
+ * break. So does the widget's padding here: a paragraph break against text, none on a side where a
+ * blank line (.vml-break) already makes it.
+ */
+.vml-live-preview:not(.vml-live-preview--wrap) {
+  padding: var(--p-spacing, 1rem) 0;
+}
+
+.vml-live-preview.vml-live-preview--blank-above:not(.vml-live-preview--wrap) {
+  padding-top: 0;
+}
+
+.vml-live-preview.vml-live-preview--blank-below:not(.vml-live-preview--wrap) {
+  padding-bottom: 0;
+}
+
+/*
+ * In a note with layouts the text keeps reading view's paragraph spacing (paragraphBreaks.ts), so it,
+ * and what of it sits beside a float, lies where reading view and the PDF put it. A blank line is as
+ * high as the break; consecutive blank lines each retain that height regardless of the cursor.
+ */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-break {
+  --vml-break-height: var(--p-spacing, 1rem);
+  line-height: var(--vml-break-height);
+}
+
+/* Empty rows can keep paragraph spacing without replacing the font metrics used by caret renderers. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-break.vml-break-empty {
+  display: flex;
+  align-items: center;
+  height: var(--vml-break-height);
+  line-height: inherit;
+}
+
+/* A line that reading view parts from the next block by a paragraph break, where no blank line does. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-break-after {
+  padding-bottom: var(--p-spacing, 1rem);
+}
+
+/* Native cached/rounded indents must not move continuation rows between render modes. */
+.vml-has-layouts .cm-content > .cm-line.vml-list-hanging {
+  padding-inline-start: var(--vml-hanging) !important;
+  text-indent: calc(-1 * var(--vml-hanging)) !important;
+}
+
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-break.vml-break-rule {
+  --vml-break-height: 2rem;
+}
+
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-break-after.vml-break-rule {
+  padding-bottom: 2rem;
+}
+
+.markdown-source-view.mod-cm6 .cm-content > .HyperMD-list-line.vml-break-after.vml-break-rule {
+  padding-bottom: calc(2rem + var(--list-spacing));
+}
+
+/* A folded rule has the height of its border. Theme decorations can extend outside that height. */
+.vml-has-layouts .cm-content > .cm-line.hr {
+  line-height: 0;
+}
+
+.vml-has-layouts .cm-content > .cm-line.hr[contenteditable="false"] {
+  contain: none !important;
+}
+
+/* Maple's decorated rule needs its native row height beside an active line that paints a background. */
+.hr-enable .vml-has-layouts .cm-content > .cm-line.hr[contenteditable="false"] {
+  line-height: inherit;
+}
+
+/* Invisible caret buffers must not enlarge a heading's line box. Keep their native dimensions. */
+.vml-has-layouts .cm-content > .HyperMD-header > .cm-widgetBuffer {
+  vertical-align: top;
+}
+
+/* Reading view gives the first body heading no extra space above it. */
+.vml-has-layouts .cm-content > .HyperMD-header:first-child {
+  padding-top: 0;
+}
+
+/* Retain the native spacer's collapse barrier, while cancelling its extra 0.1px before the note. */
+.vml-reading-parity .markdown-preview-sizer > .markdown-preview-pusher {
+  margin-top: -0.1px;
+}
+
+/* Keep the outgoing editor visible until reading sections have been installed. */
+[data-mode="preview"] > .view-content:has(> .vml-rv-waiting-for-render) {
+  position: relative;
+}
+
+[data-mode="preview"] > .view-content:has(> .vml-rv-waiting-for-render) > .markdown-source-view {
+  display: flex !important;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Keep reading geometry measurable while the outgoing editor covers it. */
+.vml-rv-waiting-for-render .markdown-preview-sizer {
+  opacity: 0;
+}
+
+/* Keep the next paragraph's margin below a float when the source separates them with a blank. */
+.markdown-preview-sizer > .vml-rv-float-blank {
+  padding-bottom: calc(0.05px + var(--vml-extra-blank-lines, 0) * var(--p-spacing, 1rem));
+}
+
+/* A paragraph touching the first float starts at the top of the body, as in live preview. */
+.markdown-preview-sizer > .vml-rv-first-float-tight + .el-p > p {
+  margin-top: 0;
+}
+
+/* Keep authored extra paragraph breaks in reading view without doubling the ordinary margin. */
+.markdown-preview-sizer > .vml-rv-spaced:is(.el-p, .el-ul, .el-ol, .el-blockquote, .el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)::after {
+  content: "";
+  display: block;
+  height: calc(var(--vml-extra-blank-lines) * var(--p-spacing, 1rem));
+  margin-top: calc(-1 * var(--p-spacing, 1rem));
+}
+
+.markdown-preview-sizer > .vml-rv-spaced.el-hr::after {
+  content: "";
+  display: block;
+  height: calc(var(--vml-extra-blank-lines) * var(--p-spacing, 1rem));
+  margin-top: -2rem;
+  margin-bottom: 2rem;
+}
+
+.vml-live-preview:not(.vml-live-preview--wrap) > .vml-layout {
+  margin: 0;
+}
+
+.vml-layout__outline {
+  --vml-outline-side-offset: var(--vml-media-outline-offset);
+  display: none;
+}
+
+@media screen {
+  .vml-live-preview .vml-layout,
+  .vml-reading-highlight .vml-layout {
+    --vml-outline-color: color-mix(in srgb, var(--vml-frame-color) 70%, transparent);
+    --vml-outline-glow:
+      0 0 0 3px color-mix(in srgb, var(--vml-frame-color) 10%, transparent),
+      0 0 14px color-mix(in srgb, var(--vml-frame-color) 30%, transparent);
+    outline: var(--vml-frame-stroke) var(--vml-outline-style, solid) var(--vml-outline-color);
+    box-shadow: var(--vml-outline-glow);
+  }
+
+  /* Extend the SVG stroke without extending the element's scrollable box. */
+  .vml-offset-media-outlines :is(.vml-live-preview, .vml-reading-highlight)
+    .vml-layout--side-outline:not(.vml-layout--drop-target) {
+    position: relative;
+    outline-style: none;
+    box-shadow: none;
+  }
+
+  .vml-offset-media-outlines :is(.vml-live-preview, .vml-reading-highlight)
+    .vml-layout--side-outline:not(.vml-layout--drop-target) > .vml-layout__outline {
+    display: block;
+    height: calc(100% + 2 * var(--vml-frame-stroke));
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+    position: absolute;
+    top: calc(-1 * var(--vml-frame-stroke));
+    width: 100%;
+  }
+
+  .vml-layout__outline > rect {
+    fill: none;
+    filter: var(--vml-outline-filter, drop-shadow(0 0 7px var(--vml-outline-color)));
+    height: 100%;
+    rx: var(--vml-frame-radius);
+    stroke: var(--vml-outline-color);
+    stroke-dasharray: var(--vml-outline-dashes, none);
+    stroke-width: var(--vml-frame-stroke);
+    transition: stroke 120ms ease, filter 120ms ease;
+    width: calc(100% + 2 * var(--vml-outline-side-offset));
+    x: calc(-1 * var(--vml-outline-side-offset));
+    y: 0;
+  }
+
+  /* Leave some of the float's 1.5em margin clear for the text beside it. */
+  .vml-offset-media-outlines .vml-layout--wrap > .vml-layout__outline {
+    --vml-outline-side-offset: min(var(--vml-media-outline-offset), 1em);
+  }
+}
+
+.vml-live-preview .vml-layout {
+  position: relative;
+  transition: outline-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.vml-live-preview .vml-layout:hover,
+.vml-live-preview .vml-layout--resizing {
+  --vml-outline-color: color-mix(in srgb, var(--vml-frame-color) 90%, transparent);
+  --vml-outline-glow:
+    0 0 0 3px color-mix(in srgb, var(--vml-frame-color) 14%, transparent),
+    0 0 18px color-mix(in srgb, var(--vml-frame-color) 40%, transparent);
+}
+
+.vml-live-preview .vml-layout--readonly {
+  --vml-outline-color: var(--background-modifier-border);
+  --vml-outline-dashes: 3px 2px;
+  --vml-outline-filter: none;
+  --vml-outline-glow: none;
+  --vml-outline-style: dashed;
+}
+
+.vml-live-preview .vml-layout.vml-layout--drop-target {
+  background-color: color-mix(in srgb, var(--vml-frame-color) 6%, transparent);
+  --vml-outline-color: var(--vml-custom-border-color, var(--interactive-accent));
+  --vml-outline-glow:
+    0 0 0 4px color-mix(in srgb, var(--vml-frame-color) 25%, transparent),
+    0 0 24px color-mix(in srgb, var(--vml-frame-color) 55%, transparent);
+}
+
+.vml-layout__warning {
+  color: var(--text-warning);
+  font-size: var(--font-ui-smaller);
+  margin-bottom: 4px;
+}
+
+.vml-row {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  position: relative;
+}
+
+/* A single item sits between two spacers that share the free space in the ratio of its position. */
+.vml-row--single {
+  gap: 0;
+}
+
+.vml-row__spacer {
+  flex: var(--vml-offset, 0.5) 1 0;
+  min-width: 0;
+}
+
+.vml-row__spacer--after {
+  flex-grow: calc(1 - var(--vml-offset, 0.5));
+}
+
+.vml-item {
+  flex: var(--vml-grow, 1) 1 0px;
+  min-width: 0;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.vml-media-frame {
+  border: 0;
+  box-sizing: border-box;
+  padding: 0;
+  width: 100%;
+}
+
+/* Unified proportional multi-item rows: fill width when uncapped, shrink in narrow panes, tighten group in wide panes. */
+.vml-row--proportioned {
+  inline-size: 100%;
+  max-inline-size: var(--vml-group-max, none);
+}
+
+.vml-row--proportioned > .vml-item {
+  flex: var(--vml-grow, 1) 1 0px;
+  min-inline-size: 0;
+}
+
+.vml-row--proportioned .vml-media-frame {
+  aspect-ratio: var(--vml-frame-ratio);
+  inline-size: 100%;
+  max-block-size: var(--vml-frame-max-height, none);
+  position: relative;
+}
+
+.vml-row--proportioned .vml-media-frame > .vml-item__media {
+  aspect-ratio: auto;
+  block-size: 100%;
+  border: 0;
+  display: block;
+  height: 100%;
+  inline-size: 100%;
+  inset: 0;
+  margin: 0;
+  max-height: none;
+  object-fit: contain;
+  padding: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.vml-row--single .vml-item {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.vml-row--single > .vml-item--image {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A long caption wraps at the image width instead of setting the grid's intrinsic width. */
+.vml-row--single > .vml-item--image > .vml-item__caption {
+  contain: inline-size;
+}
+
+.vml-row--single .vml-item--max-sized:not(.vml-item--sized) {
+  max-width: min(100%, var(--vml-item-max-width));
+}
+
+.vml-item--sized {
+  width: var(--vml-item-width);
+}
+
+.vml-item__media {
+  background: var(--background-secondary);
+  border: 0;
+  border-radius: var(--radius-s);
+  display: block;
+  height: var(--vml-row-height);
+  margin: 0;
+  max-height: none;
+  /* Default and manual column widths use the same fit, so the first drag never changes image scale abruptly. */
+  object-fit: contain;
+  padding: 0;
+  width: 100%;
+}
+
+.vml-item__media.vml-item__pdf--unavailable,
+.vml-row--proportioned .vml-media-frame > .vml-item__pdf--unavailable {
+  box-sizing: border-box;
+  display: flex;
+  padding: 8px;
+}
+
+.vml-row--single .vml-item__media {
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  width: var(--vml-natural-width, auto);
+}
+
+.vml-row--single .vml-item--sized .vml-item__media {
+  width: 100%;
+}
+
+.vml-item__missing {
+  align-items: center;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  display: flex;
+  font-size: var(--font-ui-small);
+  height: var(--vml-row-height);
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+}
+
+/* Web content owns its viewport; external handles remain in the parent document. */
+.vml-item--web {
+  cursor: default;
+}
+
+.vml-row--single .vml-item--web {
+  width: var(--vml-item-width, 100%);
+}
+
+.vml-item .vml-item__web {
+  width: 100%;
+  height: var(--vml-web-height, 220px);
+  overflow: hidden;
+}
+
+.vml-item__web > :is(p, div, span),
+.vml-item__web .external-embed {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.vml-item__web iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+}
+
+.vml-web-toolbar {
+  height: 22px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-smallest);
+}
+
+.vml-web-height-handle {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: calc(var(--vml-web-height, 220px) - 4px);
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.vml-pointer-tracking :is(.vml-item__web, .cm-content) iframe {
+  pointer-events: none !important;
+}
+
+.vml-native-web-controls {
+  position: absolute;
+  left: var(--vml-web-x);
+  top: var(--vml-web-y);
+  width: 24px;
+  height: 24px;
+  z-index: 5;
+}
+
+.vml-native-web-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.vml-static-content .vml-item .vml-item__web.vml-item__web--card {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.vml-print-preview__sheet--png .vml-item__web iframe,
+.vml-png-sheet .vml-item__web iframe {
+  pointer-events: none;
+}
+
+.vml-item__web .vml-web-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  text-decoration: none;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.vml-item__web .vml-web-card:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-modifier-border));
+  text-decoration: none;
+}
+
+.vml-web-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vml-web-card__title {
+  font-size: var(--font-ui-medium, 14px);
+  font-weight: var(--font-semibold, 600);
+  line-height: 1.35;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.vml-web-card__arrow {
+  flex: 0 0 auto;
+  font-size: var(--font-ui-small, 13px);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.vml-web-card__meta {
+  font-size: var(--font-ui-smaller, 12px);
+  line-height: 1.3;
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media print {
+  .vml-item .vml-item__web {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .vml-item__web .vml-web-card {
+    background: #f8f9fb;
+    border-color: #d0d7de;
+    color: #1f2328;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .vml-web-card__title {
+    color: #1f2328;
+  }
+
+  .vml-web-card__arrow,
+  .vml-web-card__meta {
+    color: #57606a;
+  }
+}
+
+:is(.vml-item__caption, .vml-layout__caption) {
+  color: var(--text-muted);
+  font-size: calc(var(--font-ui-small) * var(--vml-caption-scale, 1));
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+:is(.vml-item__caption, .vml-layout__caption)[data-align="center"] {
+  text-align: center;
+}
+
+.vml-edit-source {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 16px;
+  top: 8px;
+  transition: opacity 120ms ease;
+  z-index: 3;
+}
+
+.vml-live-preview:hover .vml-edit-source,
+.vml-edit-source:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media screen {
+  .is-mobile .vml-edit-source {
+    display: none;
+  }
+
+  .is-mobile .vml-native-web-controls,
+  .is-mobile .vml-native-web-grip,
+  .is-mobile .vml-layout--interactive .vml-item--web .vml-item__grip,
+  .is-mobile .vml-plain-media__grip,
+  .is-mobile .vml-layout--interactive .vml-item--mermaid .vml-item__grip,
+  .is-mobile .vml-layout--interactive .vml-text__grip {
+    display: flex;
+    height: 44px;
+    opacity: 1;
+    width: 44px;
+  }
+
+  .is-mobile .vml-web-height-handle {
+    height: 24px;
+    top: calc(var(--vml-web-height, 220px) - 12px);
+    opacity: 1;
+  }
+
+  .is-mobile .vml-plain-media--draggable,
+  .is-mobile .vml-plain-media--draggable * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .is-mobile .vml-has-layouts .cm-content .mermaid,
+  .is-mobile .vml-layout--interactive .vml-item--mermaid {
+    cursor: auto;
+    touch-action: pan-y;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-item--mermaid .vml-item__grip {
+    left: auto;
+    right: 4px;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__move {
+    height: 24px;
+    left: calc(50% - 24px);
+    opacity: 1;
+    top: 2px;
+    width: 48px;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__handle,
+  .is-mobile .vml-layout--interactive .vml-item__col-handle {
+    opacity: 1;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-item__col-handle {
+    right: -16px;
+    width: 24px;
+  }
+
+  .is-mobile .vml-item__col-handle::after {
+    left: 11px;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__handle--right {
+    right: 0;
+    width: 24px;
+  }
+
+  .is-mobile .vml-frame__handle--right::after {
+    left: auto;
+    right: 0;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__handle--right.vml-frame__handle--mirrored {
+    left: 0;
+    right: auto;
+  }
+
+  .is-mobile .vml-frame__handle--right.vml-frame__handle--mirrored::after {
+    left: 0;
+    right: auto;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__handle--corner {
+    background: var(--background-primary);
+    border-radius: 50%;
+    bottom: 2px;
+    box-shadow: var(--shadow-s);
+    height: 44px;
+    left: auto;
+    right: 2px;
+    width: 44px;
+    z-index: 6;
+  }
+
+  .is-mobile .vml-frame__handle--corner::after {
+    bottom: 10px;
+    box-sizing: border-box;
+    height: 24px;
+    left: auto;
+    right: 10px;
+    top: auto;
+    width: 24px;
+  }
+
+  .is-mobile .vml-layout--interactive .vml-frame__handle--corner.vml-frame__handle--mirrored {
+    left: 2px;
+    right: auto;
+  }
+}
+
+/* Interactions */
+
+.vml-layout--interactive .vml-item {
+  cursor: grab;
+}
+
+/* Videos move by their grip; the video itself keeps its own controls. */
+.vml-layout--interactive .vml-item--video,
+.vml-layout--interactive .vml-item--excalidraw {
+  cursor: auto;
+}
+
+/* Images outside the layouts of a note can be dragged into them. */
+.vml-has-layouts .cm-content .image-embed > .image-wrapper > img,
+.vml-has-layouts .cm-content .pdf-cropped-embed:not(.vml-layout *, .vml-text-editor *) > img {
+  cursor: grab;
+}
+
+.vml-has-layouts .cm-content .mermaid {
+  cursor: grab;
+}
+
+.vml-plain-media--draggable {
+  position: relative;
+}
+
+.vml-plain-media__grip,
+.vml-item--mermaid .vml-item__grip {
+  display: none;
+}
+
+.vml-plain-excalidraw > .vml-plain-media__grip {
+  display: flex;
+}
+
+.vml-plain-media__grip {
+  align-items: center;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-s);
+  cursor: grab;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  touch-action: none;
+  width: 44px;
+  z-index: 3;
+}
+
+.vml-layout--dragging,
+.vml-layout--dragging .vml-item,
+body.vml-is-dragging,
+body.vml-is-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.vml-layout--interactive .vml-item:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.vml-item--dragging,
+.vml-plain-image--dragging {
+  opacity: 0.5;
+}
+
+.vml-row--positioning {
+  border-radius: var(--radius-s);
+  outline: 1px dashed hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.6);
+  outline-offset: 3px;
+}
+
+.vml-row--snapped .vml-item {
+  border-radius: var(--radius-s);
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.vml-drag-ghost {
+  align-items: center;
+  background: var(--background-primary);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-l);
+  display: flex;
+  justify-content: center;
+  left: 0;
+  min-height: 48px;
+  opacity: 0.9;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  transform: translate(calc(var(--vml-ghost-x, 0px) + 14px), calc(var(--vml-ghost-y, 0px) + 14px));
+  width: 96px;
+  z-index: var(--layer-dragged-item, 80);
+}
+
+.vml-drag-ghost.is-hidden {
+  display: none;
+}
+
+.vml-drag-ghost img {
+  display: block;
+  max-height: 96px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.vml-drop-before::before,
+.vml-drop-after::after {
+  background: var(--interactive-accent);
+  border-radius: 2px;
+  bottom: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 3px;
+  z-index: 3;
+}
+
+.vml-drop-before::before {
+  left: -6px;
+}
+
+.vml-drop-after::after {
+  right: -6px;
+}
+
+.vml-drop-row-before::before,
+.vml-drop-row-after::after {
+  background: var(--interactive-accent);
+  border-radius: 2px;
+  content: "";
+  height: 3px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  z-index: 3;
+}
+
+.vml-drop-row-before::before {
+  top: -6px;
+}
+
+.vml-drop-row-after::after {
+  bottom: -6px;
+}
+
+/* Internal drag-to-swap target over the text column of the same media+text block. */
+.vml-layout__text.vml-drop-swap {
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.12);
+  border-radius: var(--radius-m);
+  outline: 2px dashed var(--interactive-accent);
+  outline-offset: 2px;
+  position: relative;
+}
+
+.vml-layout__text.vml-drop-swap::after {
+  background: var(--interactive-accent);
+  border-radius: var(--radius-s);
+  color: var(--text-on-accent);
+  content: attr(data-vml-drop-label);
+  font-size: var(--font-ui-smaller);
+  left: 50%;
+  padding: 2px 8px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  z-index: 4;
+}
+
+/* Half-box drop target when dragging media onto a text-only layout block. */
+.vml-layout.vml-drop-merge-left::before,
+.vml-layout.vml-drop-merge-right::before {
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.14);
+  border: 2px dashed var(--interactive-accent);
+  border-radius: var(--radius-m);
+  bottom: 2px;
+  box-sizing: border-box;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 2px;
+  width: calc(50% - 4px);
+  z-index: 4;
+}
+
+.vml-layout.vml-drop-merge-left::before {
+  left: 2px;
+}
+
+.vml-layout.vml-drop-merge-right::before {
+  right: 2px;
+}
+
+.vml-layout.vml-drop-merge-left::after,
+.vml-layout.vml-drop-merge-right::after {
+  background: var(--interactive-accent);
+  border-radius: var(--radius-s);
+  color: var(--text-on-accent);
+  content: attr(data-vml-drop-label);
+  font-size: var(--font-ui-smaller);
+  padding: 2px 8px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.vml-layout.vml-drop-merge-left::after {
+  left: 25%;
+}
+
+.vml-layout.vml-drop-merge-right::after {
+  left: 75%;
+}
+
+.vml-handle {
+  opacity: 0;
+  position: absolute;
+  touch-action: none;
+  transition: opacity 120ms ease;
+  z-index: 2;
+}
+
+.vml-layout--interactive .vml-row:hover .vml-handle,
+.vml-layout--interactive .vml-item:focus-within .vml-handle,
+.vml-layout--interactive .vml-layout__text:hover > .vml-text__grip,
+.vml-layout--interactive .vml-layout__text:focus-within > .vml-text__grip,
+.vml-live-preview .vml-layout--interactive:hover > .vml-frame__handle,
+.vml-live-preview .vml-layout--interactive:hover > .vml-layout__media > .vml-frame__handle,
+.vml-live-preview .vml-layout--interactive:hover > .vml-frame__move,
+.vml-handle.is-active {
+  opacity: 1;
+}
+
+.vml-row__height-handle {
+  bottom: -7px;
+  cursor: ns-resize;
+  height: 10px;
+  left: 0;
+  right: 0;
+}
+
+.vml-row__height-handle::after {
+  background: var(--interactive-accent);
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 40%;
+  position: absolute;
+  right: 40%;
+  top: 4px;
+}
+
+.vml-item__col-handle {
+  bottom: 0;
+  cursor: col-resize;
+  right: -8px;
+  top: 0;
+  width: 8px;
+}
+
+.vml-item__col-handle::after {
+  background: var(--interactive-accent);
+  border-radius: 1px;
+  bottom: 20%;
+  content: "";
+  left: 3px;
+  position: absolute;
+  top: 20%;
+  width: 2px;
+}
+
+.vml-item__width-handle {
+  background: linear-gradient(135deg, transparent 50%, var(--interactive-accent) 50%);
+  border-radius: 2px;
+  bottom: 4px;
+  cursor: nwse-resize;
+  height: 14px;
+  right: 4px;
+  width: 14px;
+}
+
+.vml-row--single > .vml-item--image > .vml-item__width-handle {
+  grid-area: 1 / 1 / 2 / 2;
+}
+
+.vml-item__width-handle--left {
+  background: linear-gradient(225deg, transparent 50%, var(--interactive-accent) 50%);
+  cursor: nesw-resize;
+  left: 4px;
+  right: auto;
+}
+
+.vml-item__grip {
+  align-items: center;
+  background: var(--background-primary);
+  border-radius: var(--radius-s);
+  cursor: grab;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  left: 4px;
+  top: 4px;
+  width: 24px;
+}
+
+.vml-text__grip {
+  align-items: center;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-s);
+  color: var(--text-muted);
+  cursor: grab;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  right: 2px;
+  top: 2px;
+  width: 24px;
+  z-index: 3;
+}
+
+.vml-text__grip:hover,
+.vml-text__grip:focus-visible,
+.vml-text__grip.is-active {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+  opacity: 1;
+}
+
+.vml-text__grip svg {
+  height: 14px;
+  width: 14px;
+}
+
+.vml-layout__text--dragging {
+  opacity: 0.45;
+}
+
+.vml-layout--interactive .vml-layout__text--editing .vml-text__grip,
+.vml-layout__text--editing .vml-text__grip,
+.vml-static-content .vml-text__grip {
+  display: none;
+}
+
+/*
+ * The frame's handles sit on its right edge, bottom edge and bottom-right corner; with text beside the
+ * media, on those of the media's column.
+ */
+.vml-frame__handle {
+  z-index: 4;
+}
+
+.vml-frame__handle::after {
+  background: var(--interactive-accent);
+  border-radius: 3px;
+  box-shadow: 0 0 6px hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.6);
+  content: "";
+  position: absolute;
+}
+
+.vml-frame__handle--right {
+  bottom: 18px;
+  cursor: ew-resize;
+  right: -7px;
+  top: 18px;
+  width: 12px;
+}
+
+.vml-frame__handle--right::after {
+  height: 36px;
+  left: 4px;
+  top: calc(50% - 18px);
+  width: 4px;
+}
+
+.vml-frame__handle--bottom {
+  bottom: -7px;
+  cursor: ns-resize;
+  height: 12px;
+  left: 18px;
+  right: 18px;
+}
+
+.vml-frame__handle--bottom::after {
+  height: 4px;
+  left: calc(50% - 18px);
+  top: 4px;
+  width: 36px;
+}
+
+.vml-frame__handle--corner {
+  bottom: -8px;
+  cursor: nwse-resize;
+  height: 16px;
+  right: -8px;
+  width: 16px;
+}
+
+.vml-frame__handle--corner::after {
+  border: 2px solid var(--background-primary);
+  border-radius: 50%;
+  height: 12px;
+  left: 0;
+  top: 0;
+  width: 12px;
+}
+
+/* A layout floating right grows to the left: its width handles sit on its left edge. */
+.vml-frame__handle--right.vml-frame__handle--mirrored {
+  left: -7px;
+  right: auto;
+}
+
+.vml-frame__handle--corner.vml-frame__handle--mirrored {
+  cursor: nesw-resize;
+  left: -8px;
+  right: auto;
+}
+
+/* The grip on top of the frame moves the whole layout. */
+.vml-frame__move {
+  align-items: center;
+  background: var(--interactive-accent);
+  border-radius: 999px;
+  box-shadow: 0 0 6px hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.6);
+  color: var(--text-on-accent);
+  cursor: grab;
+  display: flex;
+  height: 18px;
+  justify-content: center;
+  left: calc(50% - 24px);
+  top: -10px;
+  transition: opacity 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+  width: 48px;
+  z-index: 4;
+}
+
+.vml-frame__move::before {
+  content: "";
+  inset: -6px -10px;
+  position: absolute;
+}
+
+.vml-frame__move:hover {
+  box-shadow: 0 1px 8px hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.75);
+  transform: scale(1.06);
+}
+
+.vml-frame__move svg {
+  height: 14px;
+  width: 14px;
+}
+
+.vml-layout--moving {
+  opacity: 0.4;
+}
+
+/* Where a moved layout will go: its outline beside the text, or a line between two paragraphs. */
+.vml-block-drop {
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.08);
+  border: 2px dashed var(--interactive-accent);
+  border-radius: var(--radius-m);
+  box-sizing: border-box;
+  height: var(--vml-drop-height, 0);
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  transform: translate(var(--vml-drop-x, 0), var(--vml-drop-y, 0));
+  width: var(--vml-drop-width, 0);
+  z-index: var(--layer-dragged-item, 80);
+}
+
+.vml-block-drop--merge {
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.14);
+}
+
+.vml-block-drop--line {
+  background-color: var(--interactive-accent);
+  border: none;
+  border-radius: 2px;
+  height: 3px;
+}
+
+.vml-block-drop.is-hidden {
+  display: none;
+}
+
+.vml-block-drop__label {
+  background: var(--interactive-accent);
+  border-radius: var(--radius-s);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+  left: 6px;
+  padding: 1px 6px;
+  position: absolute;
+  top: 6px;
+  white-space: nowrap;
+}
+
+.vml-block-drop--line .vml-block-drop__label {
+  top: -22px;
+}
+
+/*
+ * Text wrapping (docs/DESIGN.md, section 4). A wrapped layout floats beside the note's own text; one
+ * that starts further down floats below an empty, zero-width float as high as the lines it skips.
+ */
+.vml-layout--wrap-left {
+  clear: left;
+  float: left;
+  margin: 0.25em 1.5em 0.5em 0;
+}
+
+.vml-layout--wrap-right {
+  clear: right;
+  float: right;
+  margin: 0.25em 0 0.5em 1.5em;
+}
+
+.vml-wrap-skip {
+  height: calc(var(--vml-skip, 0) * 1lh);
+  width: 0;
+}
+
+.vml-wrap-skip--left {
+  float: left;
+}
+
+.vml-wrap-skip--right {
+  float: right;
+}
+
+/*
+ * Reading view: every section beside a wrapped layout holds a hidden stand-in for the float. A
+ * section's stand-ins show when the section right before it in the page is neither the layout's section
+ * nor another section with a stand-in. Its box generates nothing itself, so margins still collapse.
+ */
+.vml-rv-proxy {
+  display: none;
+}
+
+.vml-rv-table-scroll {
+  overflow-x: auto;
+}
+
+.markdown-preview-sizer > .vml-rv-host:not(.vml-rv-anchor + .vml-rv-host, .vml-rv-host + .vml-rv-host) > .vml-rv-proxy {
+  display: contents;
+}
+
+/* A copy of a layout is measured in the page, where it takes no room. */
+.markdown-preview-sizer > .vml-rv-measure {
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Reading view & static export: a layout that does not wrap starts below the floats before it. */
+.markdown-rendered .vml-layout:not(.vml-layout--wrap),
+.vml-static-content .vml-layout:not(.vml-layout--wrap) {
+  clear: both;
+}
+
+/*
+ * Reading view: a quote's bar, a callout's box and display math sit beside a float
+ * as a whole.
+ */
+.markdown-rendered .vml-rv-wrapping :is(blockquote, .callout, .math-block):not(.vml-layout *) {
+  display: flow-root;
+}
+
+/* Whole lists must span the page: each paragraph, including nested items, avoids floats on its own. */
+.markdown-rendered .vml-rv-list,
+.markdown-rendered .vml-rv-list :is(ul, ol) {
+  display: block;
+  padding-inline-start: 0;
+}
+
+.markdown-rendered .vml-rv-list li {
+  display: block;
+  margin-inline-start: 0;
+}
+
+.markdown-rendered .vml-rv-list li.vml-rv-list-branch {
+  padding-bottom: 0;
+}
+
+.vml-rv-list-branch > :is(ul, ol) {
+  padding-top: var(--list-spacing);
+}
+
+.markdown-rendered.show-indentation-guide .vml-rv-list li > :is(ul, ol)::before {
+  display: none;
+}
+
+.markdown-rendered.show-indentation-guide .vml-rv-list li > .vml-rv-list-guided::before {
+  display: block;
+  inset-inline-start: calc(var(--vml-guide-level) * var(--list-indent) + var(--indentation-guide-editing-indent) + 1px);
+}
+
+.vml-reading-parity .el-p > p:not(.vml-layout *) {
+  white-space: break-spaces;
+  line-break: after-white-space;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.markdown-rendered blockquote.vml-rv-quote {
+  padding-inline-start: calc(var(--vml-quote-prefix) - var(--vml-quote-border));
+}
+
+.vml-rv-quote .vml-rv-list li {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.vml-rv-quote-tight > p {
+  margin-bottom: 0;
+}
+
+.vml-rv-quote-tight > :is(ul, ol) {
+  margin-top: 0;
+}
+
+.vml-reading-parity .markdown-preview-sizer > .el-pre > pre {
+  font-size: var(--code-size);
+  line-height: var(--line-height-normal);
+  padding-block: 1lh;
+}
+
+.vml-reading-parity .markdown-preview-sizer > .el-pre > pre > code {
+  display: block;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.vml-rv-list-row {
+  white-space: break-spaces;
+  line-break: after-white-space;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  position: relative;
+  display: flow-root list-item;
+  padding-inline-start: var(--vml-list-inset);
+  list-style-type: var(--vml-list-type);
+  counter-set: list-item var(--vml-list-ordinal);
+}
+
+.vml-rv-list-row code,
+.vml-reading-parity .el-p > p:not(.vml-layout *) code {
+  white-space: break-spaces;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.vml-rv-list-row::marker {
+  color: var(--list-marker-color);
+}
+
+/* Outside markers attach to the row's box, so position ordinals at the measured text prefix instead. */
+.vml-rv-list-numbered {
+  list-style-type: none;
+}
+
+.vml-rv-list-numbered::before {
+  content: counter(list-item) var(--vml-list-number-suffix);
+  position: absolute;
+  inset-inline-start: calc(var(--vml-list-inset) + var(--vml-list-number-end));
+  top: 0;
+  transform: translateX(-100%);
+  color: var(--list-marker-color);
+  font-weight: normal;
+}
+
+.vml-rv-list-numbered:dir(rtl)::before {
+  transform: translateX(100%);
+}
+
+.vml-rv-list-numbered--quoted::before {
+  color: inherit;
+}
+
+.markdown-rendered .vml-rv-list-row > .list-bullet {
+  margin-inline-start: var(--vml-list-bullet-offset, -0.8em);
+}
+
+.vml-rv-list-row > .list-collapse-indicator {
+  inset-inline-start: var(--vml-list-inset);
+}
+
+.vml-list-prefix-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  font: var(--vml-list-font, inherit);
+}
+
+.vml-list-prefix-measure .cm-line {
+  display: inline-block;
+  width: max-content;
+  white-space: pre;
+}
+
+.markdown-rendered .vml-list-prefix-measure .list-bullet {
+  float: none;
+  margin-inline-start: 0;
+}
+
+.vml-rv-list-row > p:first-child {
+  margin-top: 0;
+}
+
+.vml-rv-list-row > p:last-child {
+  margin-bottom: 0;
+}
+
+.task-list-item > .vml-rv-list-row > .list-bullet {
+  display: none;
+}
+
+.task-list-item > .vml-rv-list-row > .task-list-item-checkbox,
+.task-list-item > .vml-rv-list-row > p > .task-list-item-checkbox {
+  margin-inline-start: calc(var(--checkbox-size) * -1.5);
+}
+
+/*
+ * Live preview. Frame handles extend outside every layout widget, including ordinary layouts in
+ * notes without floats. Obsidian's paint containment would clip their visible and clickable area.
+ * Themes can also make all non-editable widgets scroll containers, clipping the same handles.
+ * Wrapped layouts and their stand-ins need their floats to extend outside the anchor widget.
+ * The clearance gap must also stay in the normal block flow so the floats cannot push it down.
+ */
+.markdown-source-view.mod-cm6 .cm-content > .vml-live-preview[contenteditable="false"],
+.markdown-source-view.mod-cm6 .cm-content > .vml-wrap-proxy[contenteditable="false"],
+.markdown-source-view.mod-cm6 .cm-content > .vml-wrap-gap[contenteditable="false"] {
+  contain: none !important;
+  overflow: visible;
+}
+
+/* The editor's lines are positioned, so they would paint and take clicks above a plain float. */
+.vml-live-preview .vml-layout--wrap {
+  z-index: 1;
+}
+
+/* Ordinary lines, including headings, continue beside wrapped layouts. */
+.vml-has-wraps .cm-content > .cm-line {
+  clear: none;
+}
+
+/*
+ * Obsidian measures the hanging indent of lists and quotes from the content's edge, which beside a
+ * float lies under the float. Laid out on their own, such lines sit beside the float as a whole and
+ * are measured from their own edge; code and rules draw their background beside it too.
+ */
+.vml-has-wraps .cm-content > .cm-line:is(.HyperMD-list-line, .HyperMD-quote, .HyperMD-hr, [style*="text-indent"]) {
+  display: flow-root;
+}
+
+/*
+ * Rules end text wrapping on both sides; fenced code also starts below floats.
+ * Reading rules must clear even before the postprocessor runs. Obsidian may use a generic section div.
+ */
+.vml-has-wraps .cm-content > .cm-line:is(.hr, .HyperMD-hr),
+.markdown-preview-sizer > div > hr,
+.vml-static-content > hr,
+.vml-has-wraps .cm-content > .cm-line.HyperMD-codeblock-begin,
+.markdown-rendered .vml-rv-wrapping pre,
+.vml-static-content pre {
+  clear: both;
+}
+
+.vml-has-wraps .cm-content > .cm-line.HyperMD-codeblock {
+  display: block;
+}
+
+/* Shared static export root styles (both continuous PNG and paged PDF modes). */
+.vml-static-content {
+  display: flow-root;
+}
+
+.vml-static-content :is(ul, ol):not(.vml-rv-list, .vml-rv-list *, .vml-layout *),
+.vml-static-content :is(blockquote, .callout, .math-block):not(.vml-layout *) {
+  display: flow-root;
+}
+
+.vml-static-content .vml-rv-list,
+.vml-static-content .vml-rv-list :is(ul, ol) {
+  display: block;
+  padding-inline-start: 0;
+}
+
+.vml-static-content .vml-rv-list li {
+  display: block;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.vml-rv-list-bulleted {
+  list-style-type: none;
+}
+
+.vml-static-content .vml-rv-list-bulleted > .list-bullet,
+.markdown-rendered .vml-static-content .vml-rv-list-bulleted > .list-bullet {
+  display: none;
+}
+
+.vml-rv-list-bulleted::before {
+  color: var(--list-marker-color);
+  content: var(--vml-list-bullet, "\2022");
+  inset-inline-start: calc(var(--vml-list-inset) - 0.85em);
+  position: absolute;
+  top: 0;
+}
+
+.vml-static-content .vml-rv-list-row > .list-collapse-indicator {
+  display: none;
+}
+
+.vml-static-content .vml-item__media {
+  background: transparent;
+}
+
+/* Continuous static export (PNG/long-image): no 82vh height caps, no break-* rules, wrap wide code & tables. */
+.vml-static-continuous table {
+  max-width: 100%;
+}
+
+.vml-static-continuous :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.vml-static-continuous pre,
+.vml-static-continuous pre code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Paged static export (PDF): temporary narrow measurement, pagination downgrades, and compact wide tables. */
+.vml-static-paged.vml-print-measure-narrow {
+  box-sizing: border-box;
+  width: 600px;
+}
+
+.vml-static-paged .vml-print-stacked {
+  display: block;
+}
+
+.vml-static-paged .vml-print-stacked > .vml-layout__media {
+  margin: 0.75em 0;
+  max-width: 100%;
+  width: var(--vml-media-width, 40%);
+}
+
+/* Keep narrow side-column code blocks and embeds wrapped during both pre-print measurement and output. */
+.vml-static-paged .vml-layout pre,
+.vml-static-paged .vml-layout pre code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/*
+ * Screen tables can scroll horizontally; on paper every column must fit. Cells break anywhere, so a
+ * table shrinks to the room it has, beside a float too, as in reading view: at full width it would
+ * drop below the float. Kept outside @media print so pre-pagination measurement sees wrapped heights.
+ */
+.vml-static-paged table {
+  max-width: 100%;
+}
+
+.vml-static-paged :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.vml-static-paged table:has(tr > :nth-child(9)) {
+  font-size: 0.75em;
+}
+
+.vml-static-paged table:has(tr > :nth-child(9)) :is(th, td) {
+  font-size: inherit;
+  padding: 0.2em;
+}
+
+.vml-static-paged table:has(tr > :nth-child(9)) :is(th, td):first-child {
+  overflow-wrap: normal;
+}
+
+@media print {
+  .vml-static-paged .vml-layout {
+    border: 0;
+    padding: 0;
+  }
+
+  .vml-static-paged .vml-print-keep-together,
+  .vml-static-paged .vml-layout--wrap {
+    break-inside: avoid-page;
+  }
+
+  /* Multi-row media layouts, stacked columns and flowed blocks break cleanly across pages. */
+  .vml-static-paged .vml-print-breakable,
+  .vml-static-paged .vml-print-stacked,
+  .vml-static-paged .vml-print-flow {
+    break-inside: auto;
+  }
+
+  .vml-static-paged .vml-print-breakable .vml-row,
+  .vml-static-paged .vml-print-stacked .vml-row,
+  .vml-static-paged .vml-print-flow .vml-row {
+    break-inside: avoid-page;
+  }
+
+  .vml-static-paged .vml-layout__caption {
+    break-before: avoid-page;
+    break-inside: avoid-page;
+  }
+
+  .vml-static-paged .vml-print-flow {
+    clear: both;
+    float: none;
+  }
+
+  /* Soft single-page height cap prevents uncapped tall images from clipping across page boundaries. */
+  .vml-static-paged .vml-row--proportioned .vml-media-frame {
+    max-block-size: min(var(--vml-frame-max-height, 82vh), 82vh);
+  }
+
+  .vml-static-paged .vml-row--single .vml-item__media {
+    max-height: 82vh;
+  }
+
+  /*
+   * A short/medium float that does not fit on the page moves cleanly instead of leaving half a box behind.
+   */
+  .vml-static-paged .vml-print-float {
+    break-inside: avoid-page;
+  }
+
+  .vml-static-paged .vml-print-keep-with-next {
+    break-after: avoid-page;
+  }
+}
+
+/* A layout that does not wrap starts below the floats before it; clearance stays inside its widget. */
+.vml-has-wraps .vml-live-preview:not(.vml-live-preview--wrap) > .vml-layout {
+  clear: both;
+}
+
+/*
+ * While the source of a layout shows, the media Obsidian draws in it are thumbnails: the note barely
+ * moves. The selector outranks Obsidian's own width for editor images
+ * (`.cm-content .image-embed .image-wrapper img:not([width])`).
+ */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-source-line .image-embed img,
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-source-line .internal-embed video {
+  height: auto;
+  max-height: 4.5em;
+  max-width: 12em;
+  object-fit: contain;
+  width: auto;
+}
+
+/* A spacer in front of an element pushed below a float, so CodeMirror measures the push. */
+.vml-wrap-gap {
+  height: var(--vml-gap-height, 0);
+}
+
+/*
+ * Live preview: a stand-in for a float whose anchor lies above the part of the note the editor has
+ * drawn is the layout itself, with its own top margin. One that starts above the first drawn line is
+ * pulled up over it and cut off there; its handles and glow still reach out on the other sides. Only
+ * then: the grip sits across the top edge, and a cut there would take off its upper half.
+ */
+.vml-wrap-proxy__live > .vml-layout {
+  margin-top: var(--vml-proxy-margin-top, 0px);
+}
+
+.vml-wrap-proxy--cut > .vml-wrap-proxy__live > .vml-layout {
+  clip-path: polygon(
+    -100px var(--vml-proxy-shift, 0px),
+    calc(100% + 100px) var(--vml-proxy-shift, 0px),
+    calc(100% + 100px) calc(100% + 100px),
+    -100px calc(100% + 100px)
+  );
+}
+
+/* Stand-in for a float whose anchor lies above the part of the note the editor has drawn. */
+.vml-wrap-proxy__sandbag {
+  height: var(--vml-proxy-sandbag, 0);
+  width: 0;
+}
+
+.vml-wrap-proxy__sandbag--left {
+  float: left;
+}
+
+.vml-wrap-proxy__sandbag--right {
+  float: right;
+}
+
+.vml-wrap-proxy__float {
+  height: var(--vml-proxy-height, 0);
+  overflow: hidden;
+  position: relative;
+  width: var(--vml-proxy-width, 0);
+  z-index: 1;
+}
+
+.vml-wrap-proxy__float--left {
+  clear: left;
+  float: left;
+  margin-right: var(--vml-proxy-margin, 0);
+}
+
+.vml-wrap-proxy__float--right {
+  clear: right;
+  float: right;
+  margin-left: var(--vml-proxy-margin, 0);
+}
+
+.vml-wrap-proxy__content {
+  margin-top: calc(-1 * var(--vml-proxy-shift, 0px));
+}
+
+/* A stand-in shows the layout itself, or a copy of it, at the float's width. */
+.vml-wrap-proxy__content > .vml-layout {
+  float: none;
+  margin: 0;
+  width: 100%;
+}
+
+/* Image viewer */
+
+.vml-viewer-container .modal-bg {
+  background-color: rgb(0 0 0 / 0.88);
+}
+
+.modal.vml-viewer {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  height: 100vh;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  width: 100vw;
+}
+
+.vml-viewer .modal-content {
+  height: 100%;
+}
+
+.vml-viewer .modal-close-button {
+  display: none;
+}
+
+.vml-viewer__close,
+.vml-viewer__copy {
+  background: rgb(0 0 0 / 0.5);
+  border-radius: 50%;
+  color: white;
+  height: 36px;
+  position: absolute;
+  top: 20px;
+  width: 36px;
+  z-index: 1;
+}
+
+.vml-viewer__close {
+  right: 20px;
+}
+
+.vml-viewer__copy {
+  right: 68px;
+}
+
+.vml-viewer__close:hover,
+.vml-viewer__copy:hover {
+  background: rgb(0 0 0 / 0.75);
+  color: white;
+}
+
+.vml-viewer__stage {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vml-viewer__image {
+  cursor: zoom-in;
+  max-height: 92vh;
+  max-width: 92vw;
+  object-fit: contain;
+  transform: translate(var(--vml-pan-x, 0px), var(--vml-pan-y, 0px)) scale(var(--vml-zoom, 1));
+  transition: transform 120ms ease;
+  user-select: none;
+}
+
+.vml-viewer__image.is-zoomed {
+  cursor: grab;
+}
+
+.vml-viewer__image.is-panning {
+  cursor: grabbing;
+  transition: none;
+}
+
+.vml-viewer__counter {
+  background: rgb(0 0 0 / 0.5);
+  border-radius: var(--radius-m);
+  bottom: 16px;
+  color: white;
+  font-size: var(--font-ui-small);
+  left: 50%;
+  padding: 2px 10px;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* Dialogs */
+
+.vml-caption-modal__text {
+  resize: vertical;
+  width: 100%;
+}
+
+.vml-caption-modal__align {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vml-caption-modal__align > select {
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+.vml-caption-modal__align button.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.vml-remove-list {
+  margin: 8px 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-left: 1.2em;
+}
+
+/* Override Obsidian's inline table scroller while a float shares the section. */
+.vml-rv-table-host {
+  overflow-x: visible !important;
+}
+/* Feature overview and onboarding modal */
+.modal.vml-guide-modal {
+  width: min(840px, 94vw);
+  max-height: 88vh;
+  padding: 24px 28px;
+}
+
+.vml-guide__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.vml-guide__title {
+  margin: 0 0 6px 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.vml-guide__subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vml-guide__lang-select {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.vml-guide__section-title {
+  margin: 16px 0 10px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vml-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.vml-guide__card {
+  padding: 14px 16px;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vml-guide__card:hover {
+  border-color: var(--interactive-accent);
+}
+
+.vml-guide__card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.vml-guide__card-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vml-guide__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  background-color: var(--background-secondary-alt);
+  border-radius: var(--radius-m);
+}
+
+.vml-guide__step-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.vml-guide__step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.vml-guide__step-title {
+  color: var(--text-normal);
+}
+
+.vml-guide__step-desc {
+  color: var(--text-muted);
+}
+
+.vml-guide__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.vml-guide__footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vml-guide__create-btn {
+  padding: 6px 16px;
+}
+
+.vml-guide__start-btn {
+  padding: 6px 18px;
+}
+
+.vml-update-modal {
+  width: 620px;
+  max-width: 90vw;
+}
+
+.vml-update__body h3 {
+  margin-top: 24px;
+}
+
+.vml-update__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vml-update__hint {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 11px);
+  line-height: 1.4;
+}
+
+.vml-update__sponsor {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--button-radius, 5px);
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-medium);
+  text-decoration: none;
+}
+
+.vml-update__sponsor:is(:hover, :focus-visible) {
+  background-color: var(--interactive-accent-hover);
+  color: var(--text-on-accent);
+}
+
+/* Hiding the editing outline keeps layout geometry and hover handles unchanged. */
+.vml-cursor-highlights .vml-live-preview:not(.vml-cursor-in-block) .vml-layout:not(:hover):not(.vml-layout--drop-target) {
+  --vml-outline-color: transparent;
+  --vml-outline-glow: none;
+}
+
+.vml-cursor-highlights .vml-cursor-in-block .vml-layout {
+  --vml-outline-color: color-mix(in srgb, var(--vml-frame-color) 70%, transparent);
+  --vml-outline-glow:
+    0 0 0 3px color-mix(in srgb, var(--vml-frame-color) 10%, transparent),
+    0 0 14px color-mix(in srgb, var(--vml-frame-color) 30%, transparent);
+}
+
+/* Source expansion keeps its existing widgets; the actual source range gets an inset guide. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.vml-source-line--active {
+  box-shadow: inset 2px 0 var(--interactive-accent);
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.06);
+}
+.vml-wrap-measure.cm-content {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  contain: layout;
+  top: 0;
+  left: 0;
+  padding: 0 !important;
+  min-height: 0 !important;
+  width: var(--vml-measure-width);
+  font-family: var(--vml-measure-font);
+  font-size: var(--vml-measure-size);
+  line-height: var(--vml-measure-line);
+  font-weight: var(--vml-measure-weight);
+  letter-spacing: var(--vml-measure-spacing);
+  direction: var(--vml-measure-direction);
+}
+/* Native Callout images keep their embeds; only the settings comment stores the width. */
+.vml-callout-image {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.vml-callout-image--sized {
+  width: var(--vml-callout-width) !important;
+}
+.vml-callout-image--sized > img {
+  width: 100% !important;
+  max-width: 100%;
+  height: auto !important;
+}
+.vml-callout-image__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--interactive-accent);
+  border-top: 0;
+  border-left: 0;
+  border-radius: 0;
+  background: var(--background-primary);
+  box-shadow: none;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+}
+.vml-callout-image:hover > .vml-callout-image__resize,
+.vml-callout-image:focus-within > .vml-callout-image__resize,
+.is-mobile .vml-callout-image__resize {
+  opacity: 1;
+}
+.vml-static-content .vml-callout-image__resize {
+  display: none;
+}
+@media print {
+  .vml-callout-image__resize,
+  .vml-text__grip { display: none; }
+}
+
+/* Desktop PNG capture overlay (static continuous export) */
+.vml-png-host {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--background-primary);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.vml-png-host--capturing *,
+.vml-png-host--capturing *::before,
+.vml-png-host--capturing *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+  caret-color: transparent !important;
+}
+
+.vml-png-bar {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--background-secondary);
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.vml-png-status {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vml-png-cancel {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.vml-png-sentinel {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  background-color: var(--vml-png-sentinel-color, #ff00ff);
+}
+
+.vml-png-viewport {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  background: var(--background-primary);
+  scrollbar-width: none;
+}
+
+.vml-png-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.vml-png-sheet.markdown-preview-view {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--vml-png-sheet-width, 800px);
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: var(--vml-png-sheet-pad-y, 32px) var(--vml-png-sheet-pad-x, 32px);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  position: relative;
+}
+
+/* Read-only print-width reference preview modal (Phase 3) */
+.modal.vml-print-preview-modal {
+  width: min(1080px, 94vw);
+  max-width: 96vw;
+  height: min(88vh, 920px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal.vml-print-preview-modal .modal-content,
+.vml-print-preview__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.vml-print-preview-modal .vml-print-preview--hidden {
+  display: none;
+}
+
+.vml-print-preview__topbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.vml-print-preview__mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-m, 6px);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.vml-print-preview__mode-switch .vml-print-preview__mode-btn {
+  padding: 4px 12px;
+  height: auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s, 4px);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium, 500);
+  cursor: pointer;
+}
+
+.vml-print-preview__mode-switch .vml-print-preview__mode-btn:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+  box-shadow: none;
+}
+
+.vml-print-preview__mode-switch .vml-print-preview__mode-btn.is-active {
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  border-color: var(--background-modifier-border);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgb(0 0 0 / 0.1));
+}
+
+.vml-print-preview__actions {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vml-print-preview__action-btn {
+  padding: 5px 14px;
+  height: auto;
+  font-weight: var(--font-medium, 500);
+  cursor: pointer;
+}
+
+.vml-print-preview__action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vml-print-preview__toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-m, 6px);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.vml-print-preview__control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-ui-small);
+}
+
+.vml-print-preview__label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vml-print-preview__select {
+  max-width: 180px;
+  cursor: pointer;
+}
+
+.vml-print-preview__select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vml-print-preview__number-input {
+  width: 78px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vml-print-preview__segmented {
+  gap: 0;
+}
+
+.vml-print-preview__seg-btn {
+  padding: 4px 10px;
+  height: auto;
+  cursor: pointer;
+}
+
+.vml-print-preview__seg-btn:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.vml-print-preview__seg-btn:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start-width: 0;
+}
+
+.vml-print-preview__seg-btn.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+.vml-print-preview__scale-control {
+  gap: 6px;
+}
+
+.vml-print-preview__scale-value {
+  min-width: 34px;
+  text-align: end;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.vml-print-preview__scale-slider {
+  width: 112px;
+  cursor: pointer;
+}
+
+.vml-print-preview__width-presets {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-primary-alt, var(--background-primary));
+  border: 1px solid var(--background-modifier-border);
+}
+
+.vml-print-preview__width-presets .vml-print-preview__preset-btn {
+  padding: 2px 8px;
+  height: auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s, 4px);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 11px);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.vml-print-preview__width-presets .vml-print-preview__preset-btn:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+  box-shadow: none;
+}
+
+.vml-print-preview__width-presets .vml-print-preview__preset-btn.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+.vml-print-preview__unit {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 11px);
+}
+
+.vml-print-preview__summary {
+  flex: 0 0 auto;
+  max-height: 76px;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-secondary-alt, var(--background-secondary));
+  border: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.vml-print-preview__status {
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.vml-print-preview__hint {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 11px);
+}
+
+.vml-print-preview__hint--solo {
+  margin-inline-start: 0;
+}
+
+.vml-print-preview__summary-title {
+  color: var(--text-normal);
+  font-weight: var(--font-medium, 500);
+}
+
+.vml-print-preview__pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vml-print-preview__pill {
+  padding: 2px 8px;
+  height: auto;
+  border-radius: 999px;
+  font-size: var(--font-ui-smaller, 11px);
+  cursor: pointer;
+}
+
+.vml-print-preview__pill--unfloated {
+  border: 1px solid color-mix(in srgb, var(--color-orange, #f59e0b) 45%, var(--background-modifier-border));
+}
+
+.vml-print-preview__pill--stacked {
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
+}
+
+.vml-print-preview__viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  border-radius: var(--radius-m, 6px);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  box-sizing: border-box;
+}
+
+.vml-print-preview__stage {
+  position: relative;
+  margin-inline: auto;
+  width: var(--vml-preview-stage-width, fit-content);
+  height: var(--vml-preview-stage-height, auto);
+  direction: ltr;
+}
+
+.vml-print-preview__zoom-wrap {
+  width: fit-content;
+  transform: scale(var(--vml-preview-zoom, 1));
+  transform-origin: top left;
+}
+
+.vml-print-preview__zoom-wrap.vml-print-preview--measuring {
+  transform: none;
+}
+
+.vml-print-preview__zoom-wrap.vml-print-preview--measuring .vml-print-preview__content-host {
+  transform: none;
+}
+
+.vml-print-preview__zoom-wrap.vml-print-preview--measuring .vml-print-preview__scale-box {
+  height: auto;
+}
+
+.vml-print-preview__sheet,
+.vml-print-preview__sheet.markdown-preview-view {
+  box-sizing: border-box;
+  width: var(--vml-preview-paper-width, 793.7px);
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: var(--vml-preview-pad-y, 38.4px) var(--vml-preview-pad-x, 38.4px);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 0;
+  outline: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  box-shadow: var(--shadow-s);
+  position: relative;
+}
+
+/* PDF preview mirrors printed light paper even when Obsidian uses a dark theme. */
+.vml-print-preview__sheet--pdf,
+.vml-print-preview__sheet--pdf.markdown-preview-view {
+  color-scheme: light;
+  --background-primary: #ffffff;
+  --background-primary-alt: #f8f8f8;
+  --background-secondary: #f4f4f4;
+  --background-secondary-alt: #ececec;
+  --text-normal: #222222;
+  --text-muted: #5c5c5c;
+  --text-faint: #8a8a8a;
+  --background-modifier-border: #dcdcdc;
+  --background-modifier-border-hover: #c8c8c8;
+  --code-background: #f5f5f5;
+  background: #ffffff;
+  color: #222222;
+  font-family: var(--font-print, var(--font-text));
+}
+
+.vml-print-preview__scale-box {
+  position: relative;
+  width: 100%;
+  height: var(--vml-preview-scaled-height, auto);
+}
+
+.vml-print-preview__content-host {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+.vml-print-preview__sheet--pdf .vml-print-preview__content-host {
+  width: var(--vml-preview-width, 716.9px);
+  transform: scale(var(--vml-preview-content-scale, 1));
+  transform-origin: top left;
+}
+
+.vml-print-preview__sheet--png,
+.vml-print-preview__sheet--png.markdown-preview-view {
+  font-family: var(--font-text);
+}
+
+.vml-print-preview__sheet--png .vml-print-preview__content-host {
+  width: 100%;
+}
+
+/* Mirror @media print visual rules strictly inside the PDF paper sheet (never PNG). */
+.vml-print-preview__sheet--pdf .vml-layout {
+  border: 0;
+  padding: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.vml-print-preview__sheet--pdf .vml-print-flow {
+  clear: both;
+  float: none;
+}
+
+.vml-print-preview__sheet .vml-item__media {
+  background: transparent;
+}
+
+.vml-print-preview__sheet--png .vml-item__web:not(.vml-item__web--card) {
+  background: var(--background-secondary);
+}
+
+.vml-print-preview__sheet--pdf .vml-item__web .vml-web-card {
+  background: #f8f9fb;
+  border-color: #d8dde6;
+  color: #1f2328;
+}
+
+.vml-print-preview__sheet--pdf .vml-web-card__title {
+  color: #1f2328;
+}
+
+.vml-print-preview__sheet--pdf .vml-web-card__arrow,
+.vml-print-preview__sheet--pdf .vml-web-card__meta {
+  color: #57606a;
+}
+
+/* Use simulated paper height instead of 82vh so modal height never distorts tall-media caps in PDF mode. */
+.vml-print-preview__sheet--pdf .vml-row--proportioned .vml-media-frame {
+  max-block-size: min(
+    var(--vml-frame-max-height, calc(var(--vml-preview-page-height, 1000px) * 0.82)),
+    calc(var(--vml-preview-page-height, 1000px) * 0.82)
+  );
+}
+
+.vml-print-preview__sheet--pdf .vml-row--single .vml-item__media {
+  max-height: calc(var(--vml-preview-page-height, 1000px) * 0.82);
+}
+
+.vml-print-preview__sheet .vml-print-preview__highlight,
+.vml-print-preview__highlight {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+
+.vml-print-preview__guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.vml-print-preview__guide-line {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--vml-guide-top, 0px);
+  border-top: 1px dashed color-mix(in srgb, var(--interactive-accent) 65%, var(--text-muted));
+}
+
+.vml-print-preview__guide-line--png {
+  border-top-color: color-mix(in srgb, var(--color-orange, #f59e0b) 70%, var(--text-muted));
+}
+
+.vml-print-preview__guide-label {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: -10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--background-primary);
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 40%, var(--background-modifier-border));
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.vml-print-preview__guide-line--png .vml-print-preview__guide-label {
+  border-color: color-mix(in srgb, var(--color-orange, #f59e0b) 48%, var(--background-modifier-border));
+}
+
+@media (max-width: 680px) {
+  .modal.vml-print-preview-modal {
+    width: 96vw;
+    height: 90vh;
+  }
+
+  .vml-print-preview__viewport {
+    padding: 10px;
+  }
+
+  .vml-print-preview__hint {
+    margin-inline-start: 0;
+  }
+}

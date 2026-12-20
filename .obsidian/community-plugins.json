@@ -7,8 +7,12 @@
   "custom-font-loader",
   "github-sync",
   "terminal",
-  "canvas-presentation",
   "canvas2document",
   "canvas-filter",
-  "canvas-connect"
+  "canvas-connect",
+  "image-text-wrap",
+  "canvas-minimap",
+  "advanced-canvas",
+  "resizer",
+  "adjustable-media"
 ]

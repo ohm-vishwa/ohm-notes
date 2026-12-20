@@ -1,0 +1,17 @@
+{
+  "autoConvert": false,
+  "defaultLayoutAlign": "left",
+  "autoConvertAppend": true,
+  "autoConvertAppendLimit": 4,
+  "defaultImageAlign": "center",
+  "defaultImageMaxWidth": null,
+  "keepLayoutHighlight": false,
+  "showReadingLayoutHighlight": false,
+  "layoutBorderColor": null,
+  "mediaLayoutSidePadding": 0,
+  "refLanguage": "auto",
+  "uiLanguage": "auto",
+  "altCaptions": false,
+  "guideRevision": 1,
+  "lastSeenReleaseNotes": "2.1.0"
+}
