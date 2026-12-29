@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Godot/Player Movement (Godot 4).md",
+                "file": "Godot/Basics.md",
                 "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Player Movement (Godot 4)"
+              "title": "Basics"
             }
           }
         ],
@@ -205,12 +205,13 @@
       "canvas2document:C2D Step 2 - Make cleared document": false
     }
   },
-  "active": "50e85bc6b9b98a68",
+  "active": "394366024c1bd053",
   "lastOpenFiles": [
+    "Godot/Player Movement (Godot 4).md",
+    "Godot/Basics.md",
     "Cherry Tree/Godot.ctd",
     "Cherry Tree/Godot.ctd44749392771.ctd",
     "Cherry Tree/Godot.ctd44629405267.ctd",
-    "Godot/Player Movement (Godot 4).md",
     "Cherry Tree/Godot.ctd42709400521.ctd",
     "Cherry Tree/Godot.ctd42469393678.ctd",
     "Cherry Tree/Godot.ctd42349383818.ctd",
@@ -218,7 +219,6 @@
     "Cherry Tree/Godot.ctd42109384470.ctd",
     "Cherry Tree/Godot.ctd41989391429.ctd",
     "Cherry Tree/Godot.ctd41917958100.ctd",
-    "Cherry Tree/Godot.ctd41809398182.ctd",
     "Godot/attachments/Pasted image 20261220223422.png",
     "Godot/attachments/Pasted image 20261220222426.png",
     "Godot/Untitled.canvas",
