@@ -14,8 +14,11 @@
               "type": "markdown",
               "state": {
                 "file": "Godot/Basics.md",
-                "mode": "source",
-                "source": false
+                "mode": "preview",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "Basics"
@@ -192,8 +195,9 @@
   },
   "active": "394366024c1bd053",
   "lastOpenFiles": [
-    "Godot/godot_quick_reference.md",
+    "Linux/hypr-moveFloatingWindow.md",
     "Godot/Basics.md",
+    "Godot/godot_quick_reference.md",
     "Linux/webcam+visualizer.md",
     "Godot/Player Movement (Godot 4).md",
     "Cherry Tree/Godot.ctd",
@@ -214,7 +218,6 @@
     "Godot/attachments/Pasted image 20261220222005.png",
     "attachments/Pasted image 20261220221632.png",
     "Linux/Untitled 1.md",
-    "Linux/hypr-moveFloatingWindow.md",
     "Untitled_canvas2doc-data/newdoc-node_8b9bdc36245a4f2c_fromCanvas.md",
     "Untitled_canvas2doc-data/newdoc-node_0e579b0cf7eff003_fromCanvas.md",
     "Untitled_fromCanvas.md",
