@@ -1,7 +1,7 @@
 # Godot 4 Quick Reference
 # Table of Contents
 
-1. [GDScript Basics](#1.%20GDScript%20Basics)
+1. [GDScript Basics](#1-gdscript-basics)
    - [Variables](#Variables)
    - [Types](#Types)
    - [Functions](#Functions)
