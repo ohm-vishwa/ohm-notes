@@ -1,5 +1,45 @@
 # Godot 4 Quick Reference
+# Table of Contents
 
+1. [GDScript Basics](#1.%20GDScript%20Basics)
+   - [Variables](#Variables)
+   - [Types](#Types)
+   - [Functions](#Functions)
+   - [Control flow](#Control%20flow)
+   - [Operators](#Operators)
+1. [Built-in Functions (callbacks)](#2.%20Built-in%20Functions%20(callbacks))
+2. [Nodes](#3.%20Nodes)
+   - [Common types](#Common%20types)
+   - [Access nodes](#Access%20nodes)
+   - [Child functions](#Child%20functions)
+4. [Scenes](#4.%20Scenes)
+5. [Resources](#5.%20Resources)
+   - [Custom resource](#Custom%20resource)
+6. [Viewport and Aspect Ratio](#6.%20Viewport%20and%20Aspect%20Ratio)
+7. [Position](#7.%20Position)
+8. [Rotation](#8.%20Rotation)
+9. [Scale](#9.%20Scale)
+10. [Translate (moving)](#10.%20Translate%20(moving))
+11. [Vectors and Look At](#11.%20Vectors%20and%20Look%20At)
+   - [Basics](#Basics)
+   - [Presets](#Presets)
+   - [Look at](#Look%20at)
+   - [Chase a target](#Chase%20a%20target)
+   - [Direction from rotation](#Direction%20from%20rotation)
+12. [Drawing Order](#12.%20Drawing%20Order)
+13. [Transform](#13.%20Transform)
+14. [Input](#14.%20Input)
+15. [Signals](#15.%20Signals)
+16. [Groups](#16.%20Groups)
+17. [Useful Functions](#17.%20Useful%20Functions)
+   - [Math](#Math)
+   - [Print and debug](#Print%20and%20debug)
+   - [Arrays](#Arrays)
+   - [Strings](#Strings)
+   - [Tree and timing](#Tree%20and%20timing)
+18. [Flying Plane Example](#18.%20Flying%20Plane%20Example)
+19. [Common Mistakes](#19.%20Common%20Mistakes)
+20. [Quick Tips](#20.%20Quick%20Tips)
 ## 1. GDScript Basics
 
 ### Variables
@@ -179,7 +219,7 @@ extends Resource
 
 ---
 
-## 6. Viewport & Aspect Ratio
+## 6. Viewport and Aspect Ratio
 
 - **Viewport** = the area the game draws into.
 
@@ -274,7 +314,7 @@ move_and_slide()
 
 ---
 
-## 11. Vectors & Look At
+## 11. Vectors and Look At
 
 ### Basics
 
@@ -450,7 +490,7 @@ randf_range(1.0, 5.0)
 randi_range(1, 6)
 ```
 
-### Print & debug
+### Print and debug
 
 ```gdscript
 print("hp:", hp)
@@ -477,7 +517,7 @@ arr.shuffle()
 str(5)
 ```
 
-### Tree & timing
+### Tree and timing
 
 ```gdscript
 get_tree().paused = true
